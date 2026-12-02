@@ -308,8 +308,18 @@ func Format(ctx context.Context, source string, alignTables bool) (string, error
 // ImportDocument imports a foreign document: "html", "gfm", "markdown"
 // (CommonMark only) or "djot" (C2-T-003).
 func ImportDocument(ctx context.Context, source, format string) (json.RawMessage, error) {
+	return ImportDocumentWithOptions(ctx, source, format, nil)
+}
+
+// ImportDocumentWithOptions imports like ImportDocument and passes options to
+// the engine as the import options of the call, such as "rawHtml", "adapter"
+// or the HTML node budget "maxNodes" (C2-M-114).
+func ImportDocumentWithOptions(ctx context.Context, source, format string, options map[string]any) (json.RawMessage, error) {
+	if options == nil {
+		options = map[string]any{}
+	}
 	var result json.RawMessage
-	err := Call(ctx, map[string]any{"call": "importDocument", "source": source, "from": format}, &result)
+	err := Call(ctx, map[string]any{"call": "importDocument", "source": source, "from": format, "options": options}, &result)
 	if unavailable(err) {
 		return nil, fmt.Errorf("carve: %s importer not available yet: %w", format, err)
 	}
