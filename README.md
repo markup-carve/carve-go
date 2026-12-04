@@ -2,7 +2,7 @@
 
 A pure-Go module that renders [Carve](https://markup-carve.github.io/carve/) 0.2 with the [carve-rs](https://github.com/markup-carve/carve-rs) engine.
 
-The package embeds the `carve call` WASI command (`carve.wasm`) built from a pinned carve-rs commit and runs it with wazero, so callers need neither cgo nor a JavaScript host. The Carve 0.1 binding lives on the [`0.1` branch](https://github.com/markup-carve/carve-go/tree/0.1) and its `v0.1.x` tags; [docs/migration.md](docs/migration.md) maps its API to this one.
+The package embeds the `carve call` WASI command (`carve.wasm`) built from a pinned carve-rs commit and runs it with wazero, so callers need neither cgo nor a JavaScript host.
 
 ## Install
 
