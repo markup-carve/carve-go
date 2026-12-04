@@ -9,6 +9,8 @@ line of Go changing, so rebuilds get an entry of their own.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-04
+
 carve-go now binds Carve 0.2. The root package is the 0.2 binding; the 0.1 binding stays on the `0.1` branch and its `v0.1.x` tags. [docs/migration.md](docs/migration.md) maps each 0.1 call to its 0.2 counterpart, and the spec's `UPGRADING.md` lists what changes in rendered output.
 
 ### Breaking
@@ -30,7 +32,10 @@ carve-go now binds Carve 0.2. The root package is the 0.2 binding; the 0.1 bindi
 - `SelectIncludeRegion` returns the line range of a named include region (#136).
 - `ImportDocumentWithOptions` passes import options to the engine, such as the HTML node budget `maxNodes` (#137).
 - Image fences keep a safe `xmlns:xlink` in an inlined SVG (#135).
-- The embedded engine is carve-rs `d943d36d780f58c44a9b21cdd91e616f2e2c978a`, the commit `internal/wasm/REV` names (#121, #122).
+- The embedded engine is the published carve-rs 0.2.0 release, commit `74f3af6b1b4a228555e52029e556a1579d557c59` in `internal/wasm/REV` (#121, #122).
+
+**Full Changelog**: https://github.com/markup-carve/carve-go/compare/v0.1.11...v0.2.0
+
 
 ## [0.1.11] - 2026-11-12
 
@@ -332,7 +337,8 @@ First release. `ToHTML` and the AST surface over a carve-rs engine embedded as
 WebAssembly and driven with wazero, so the module has no cgo and no external
 process.
 
-[Unreleased]: https://github.com/markup-carve/carve-go/compare/v0.1.11...HEAD
+[Unreleased]: https://github.com/markup-carve/carve-go/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/markup-carve/carve-go/compare/v0.1.11...v0.2.0
 [0.1.11]: https://github.com/markup-carve/carve-go/compare/v0.1.10...v0.1.11
 [0.1.10]: https://github.com/markup-carve/carve-go/compare/v0.1.9...v0.1.10
 [0.1.9]: https://github.com/markup-carve/carve-go/compare/v0.1.8...v0.1.9
