@@ -418,3 +418,32 @@ func TestMarkdownImport(t *testing.T) {
 		t.Fatal("unknown import format accepted")
 	}
 }
+
+func TestImportDocumentWithOptions(t *testing.T) {
+	const html = "<p>a<!-- c -->b</p>"
+	imported := func(options map[string]any) string {
+		t.Helper()
+		raw, err := ImportDocumentWithOptions(context.Background(), html, "html", options)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var record struct {
+			Source string `json:"source"`
+		}
+		if err := json.Unmarshal(raw, &record); err != nil {
+			t.Fatal(err)
+		}
+		return record.Source
+	}
+	if got := imported(nil); got != "ab\n" {
+		t.Fatalf("default import: %q", got)
+	}
+	if got := imported(map[string]any{"rawHtml": true}); got != "a`<!-- c -->`{=html}b\n" {
+		t.Fatalf("rawHtml import: %q", got)
+	}
+	_, err := ImportDocumentWithOptions(context.Background(), html, "html", map[string]any{"unknown": true})
+	var engineErr *EngineError
+	if !errors.As(err, &engineErr) || engineErr.Name != "CarveOptionError" {
+		t.Fatalf("unknown import option: %v", err)
+	}
+}

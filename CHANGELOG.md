@@ -9,13 +9,13 @@ line of Go changing, so rebuilds get an entry of their own.
 
 ## [Unreleased]
 
-## [0.2.0] - 2026-11-27
+## [0.2.0] - 2026-12-04
 
 carve-go now binds Carve 0.2. The root package is the 0.2 binding; the 0.1 binding stays on the `0.1` branch and its `v0.1.x` tags. [docs/migration.md](docs/migration.md) maps each 0.1 call to its 0.2 counterpart, and the spec's `UPGRADING.md` lists what changes in rendered output.
 
 ### Breaking
 
-- The root package `github.com/markup-carve/carve-go` is the Carve 0.2 binding. It calls the public `carve call` JSON boundary of the embedded carve-rs WASI engine (#114, #129). `DecisionTrace`, `SelectIncludeRegion`, the stamp calls and the 0.1 render-loss report have no 0.2 counterpart.
+- The root package `github.com/markup-carve/carve-go` is the Carve 0.2 binding. It calls the public `carve call` JSON boundary of the embedded carve-rs WASI engine (#114, #129). `DecisionTrace`, the stamp calls and the 0.1 render-loss report have no 0.2 counterpart.
 - Raw HTML is escaped and the URL policy applies by default. `Options.RawHTML` allows trusted raw HTML, and `Options.Mode: "static"` replaces `Options.Static`.
 - Tree JSON follows the 0.2 AST schema. Positions and diagnostic ranges are UTF-8 byte offsets.
 - `Lint` takes `LintOptions{Rules, Platforms, Include}` with the 0.2 rule catalog.
@@ -29,9 +29,13 @@ carve-go now binds Carve 0.2. The root package is the 0.2 binding; the 0.1 bindi
 - `Parse`, `RenderWithDiagnostics`, `RenderTree`, `WriteTree`, `EncodeTree`, `DecodeTree`, `ValidateTree`, `IncludeDependencies` and `Call` expose the 0.2 tree and tooling calls (#114).
 - `ToMarkdown`, `ToPlainText`, `ToANSI`, `ToCarve` and `Format` write through the engine's writers (#122, #123).
 - `Options.HeadingShift` adds 0 to 5 to every heading level (#125).
-- The embedded engine is carve-rs `284c05f30da3a00a0e7a1fd42fea9f5ce430d6dd`, the commit `internal/wasm/REV` names (#121, #122).
+- `SelectIncludeRegion` returns the line range of a named include region (#136).
+- `ImportDocumentWithOptions` passes import options to the engine, such as the HTML node budget `maxNodes` (#137).
+- Image fences keep a safe `xmlns:xlink` in an inlined SVG (#135).
+- The embedded engine is carve-rs `d943d36d780f58c44a9b21cdd91e616f2e2c978a`, the commit `internal/wasm/REV` names (#121, #122).
 
 **Full Changelog**: https://github.com/markup-carve/carve-go/compare/v0.1.11...v0.2.0
+
 
 ## [0.1.11] - 2026-11-12
 
@@ -333,8 +337,7 @@ First release. `ToHTML` and the AST surface over a carve-rs engine embedded as
 WebAssembly and driven with wazero, so the module has no cgo and no external
 process.
 
-[Unreleased]: https://github.com/markup-carve/carve-go/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/markup-carve/carve-go/compare/v0.1.11...v0.2.0
+[Unreleased]: https://github.com/markup-carve/carve-go/compare/v0.1.11...HEAD
 [0.1.11]: https://github.com/markup-carve/carve-go/compare/v0.1.10...v0.1.11
 [0.1.10]: https://github.com/markup-carve/carve-go/compare/v0.1.9...v0.1.10
 [0.1.9]: https://github.com/markup-carve/carve-go/compare/v0.1.8...v0.1.9
