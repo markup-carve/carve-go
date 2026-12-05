@@ -18,6 +18,8 @@ From 0.2 on, the root package `github.com/markup-carve/carve-go` is the Carve 0.
 
 `Options.URLPolicy` selects an allow or deny list of URL schemes. It does not weaken the secure default unless the caller explicitly supplies a policy. `HeadingIDs`, `Roundtrip`, and `SourceLines` map to the names in the 0.2 option catalog. The JSON boundary validates enum values and rule names. `Call` exposes other public 0.2 tooling calls while typed helpers are added.
 
+`WriteOptions.Normalize` has been removed. Tree writes never accepted normalization; use `Format` for source formatting. `WriteOptions.AlignTables` remains available for tree writing.
+
 ## Tree, lint, includes, and imports
 
 | 0.1 | 0.2 |

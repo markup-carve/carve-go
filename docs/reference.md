@@ -14,7 +14,7 @@ The default escapes raw HTML and applies the engine's URL policy. Set `Options.R
 
 `Parse`, `RenderTree`, `Lint`, `RenderWithIncludes`, `WriteTree`, `Format`, and `ImportDocument` use public JSON calls. `EncodeTree`, `DecodeTree`, `ValidateTree`, and `IncludeDependencies` expose other tree calls. `Call` accepts another public tooling call without a typed helper. Trees use the Carve 0.2 AST schema; diagnostic ranges use UTF-8 byte offsets.
 
-`WriteTree` accepts `WriteOptions` for writer settings. `Write` takes source and a target: HTML applies render options, while other targets reject options their writers cannot read. The writer targets are HTML, canonical Carve (`ToCarve` and `Format`), Markdown (`ToMarkdown`), plain text (`ToPlainText`), and ANSI (`ToANSI`).
+`WriteTree` accepts `WriteOptions{AlignTables}` for tree writer settings. Source normalization belongs to `Format`, not `WriteTree`. `Write` takes source and a target: HTML applies render options, while other targets reject options their writers cannot read. The writer targets are HTML, canonical Carve (`ToCarve` and `Format`), Markdown (`ToMarkdown`), plain text (`ToPlainText`), and ANSI (`ToANSI`).
 
 `FromHTML` returns an `importDocument` record with a tree, source, and diagnostics. `ImportDocument` also accepts `gfm`, `markdown` (CommonMark), and `djot`. `FromMarkdown` imports GitHub Flavored Markdown. These importers are outside the Carve 0.2 specification. `ImportDocumentWithOptions` passes options such as `rawHtml`, `adapter`, `strictLosses`, and the HTML node budget `maxNodes` to the engine.
 
