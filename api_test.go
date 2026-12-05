@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"sync"
@@ -462,5 +463,19 @@ func TestImportDocumentWithOptions(t *testing.T) {
 	var engineErr *EngineError
 	if !errors.As(err, &engineErr) || engineErr.Name != "CarveOptionError" {
 		t.Fatalf("unknown import option: %v", err)
+	}
+}
+
+func TestWriteOptionsHaveOnlyWriterFields(t *testing.T) {
+	typeOf := reflect.TypeOf(WriteOptions{})
+	if _, present := typeOf.FieldByName("Normalize"); present {
+		t.Fatal("Normalize belongs to formatting, not tree writing")
+	}
+	if typeOf.NumField() != 1 || typeOf.Field(0).Name != "AlignTables" {
+		t.Fatalf("unexpected writer options: %v", typeOf)
+	}
+	formatted, err := Format(context.Background(), "# Heading\n", false)
+	if err != nil || formatted != "= Heading\n" {
+		t.Fatalf("format: %q (%v)", formatted, err)
 	}
 }

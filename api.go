@@ -159,7 +159,6 @@ type ParseResult struct {
 
 type WriteOptions struct {
 	AlignTables bool
-	Normalize   bool
 }
 type WriteResult struct {
 	Output      string       `json:"output"`
@@ -182,9 +181,6 @@ func WriteTree(ctx context.Context, tree json.RawMessage, target string, options
 	opts := map[string]any{}
 	if options.AlignTables {
 		opts["alignTables"] = true
-	}
-	if options.Normalize {
-		opts["normalize"] = true
 	}
 	var result WriteResult
 	err := Call(ctx, map[string]any{"call": "writeWithDiagnostics", "tree": tree, "target": target, "options": opts}, &result)
