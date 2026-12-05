@@ -37,6 +37,23 @@ func TestRenderAndPolicy(t *testing.T) {
 	}
 }
 
+func TestRenderWithIncludesRejectsNonHTMLRenderOptions(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "part.crv"), []byte("Included"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	inc := Include{Root: root, SourcePath: filepath.Join(root, "main.crv")}
+	for _, opts := range []Options{{Mode: "static"}, {Profile: "comment"}, {RawHTML: true}} {
+		_, err := RenderWithIncludes("{{ part.crv }}", OutputMarkdown, opts, inc)
+		if err == nil || !strings.Contains(err.Error(), "writer does not read render options") {
+			t.Fatalf("options %+v: %v", opts, err)
+		}
+	}
+	if _, err := RenderWithIncludes("{{ part.crv }}", OutputMarkdown, Options{}, inc); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestConcurrentCalls(t *testing.T) {
 	var group sync.WaitGroup
 	for i := 0; i < 12; i++ {

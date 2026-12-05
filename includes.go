@@ -134,6 +134,9 @@ func RenderWithIncludesContext(ctx context.Context, source string, format Output
 	if err != nil {
 		return IncludeResult{}, err
 	}
+	if format != "" && format != OutputHTML && len(parseOpts) != 0 {
+		return IncludeResult{}, errors.New("carve: this writer does not read render options")
+	}
 	for _, key := range []string{"mode", "profile", "rawHtml", "urlPolicy", "strictLosses", "roundtrip", "sourceLines", "symbols", "renderers"} {
 		delete(parseOpts, key)
 	}
