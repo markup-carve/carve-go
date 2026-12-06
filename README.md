@@ -36,7 +36,3 @@ func main() {
 - [Go API reference](docs/reference.md)
 - [Migration guide](docs/migration.md)
 - [Development guide](docs/development.md)
-
-## License
-
-[MIT](LICENSE)
