@@ -38,6 +38,22 @@ func TestRenderAndPolicy(t *testing.T) {
 	}
 }
 
+func TestEmbeddedEngine021Arrows(t *testing.T) {
+	for _, tc := range []struct {
+		source string
+		want   string
+	}{
+		{"<=>", "<p>&lt;=&gt;</p>"},
+		{"<==>", "<p>⇔</p>"},
+		{"---> <--- <---> ===> <=== <===>", "<p>⟶ ⟵ ⟷ ⟹ ⟸ ⟺</p>"},
+	} {
+		got, err := ToHTML(tc.source)
+		if err != nil || got != tc.want {
+			t.Errorf("ToHTML(%q) = %q, %v; want %q", tc.source, got, err, tc.want)
+		}
+	}
+}
+
 func TestRenderWithIncludesRejectsNonHTMLRenderOptions(t *testing.T) {
 	root := t.TempDir()
 	if err := os.WriteFile(filepath.Join(root, "part.crv"), []byte("Included"), 0600); err != nil {
