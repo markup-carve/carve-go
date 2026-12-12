@@ -11,9 +11,8 @@ line of Go changing, so rebuilds get an entry of their own.
 
 ## [0.2.1] - 2026-12-12
 
-Built on carve 0.2.1. The embedded WASI engine is rebuilt from carve-rs
-`6eefecd658b323562a6bc4e2a304c9e188597ba4` while its 0.2.1 release is
-being prepared. The Go API continues to use the engine's JSON call boundary.
+Built on carve 0.2.1. The embedded WASI engine is built from the published
+carve-rs 0.2.1 release (`f231ead0fa9a3c6ee172250cac61075f9f2245b5`). The Go API continues to use the engine's JSON call boundary.
 
 ### Breaking
 
