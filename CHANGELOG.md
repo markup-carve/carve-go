@@ -9,6 +9,31 @@ line of Go changing, so rebuilds get an entry of their own.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-12
+
+Built on carve 0.2.1. The embedded WASI engine is rebuilt from carve-rs
+`6eefecd658b323562a6bc4e2a304c9e188597ba4` while its 0.2.1 release is
+being prepared. The Go API continues to use the engine's JSON call boundary.
+
+### Breaking
+
+- The AST follows version 3.0, including core node IDs. The engine now renders
+  `<=>` as text; use `<==>` for `⇔`. Its tree can contain six new long-arrow
+  smart punctuation kinds.
+
+### Fixes
+
+- Reject HTML render options when writing an included document to a non-HTML
+  target (#142).
+- The refreshed engine includes fixes to parser, renderer, writer, import and
+  lint behavior since carve-rs 0.2.0.
+
+### Improvements
+
+- Remove the unsupported `WriteOptions.Normalize` field (#144).
+
+**Full Changelog**: https://github.com/markup-carve/carve-go/compare/v0.2.0...v0.2.1
+
 ## [0.2.0] - 2026-12-04
 
 carve-go now binds Carve 0.2. The root package is the 0.2 binding; the 0.1 binding stays on the `0.1` branch and its `v0.1.x` tags. [docs/migration.md](docs/migration.md) maps each 0.1 call to its 0.2 counterpart, and the spec's `UPGRADING.md` lists what changes in rendered output.
@@ -337,7 +362,8 @@ First release. `ToHTML` and the AST surface over a carve-rs engine embedded as
 WebAssembly and driven with wazero, so the module has no cgo and no external
 process.
 
-[Unreleased]: https://github.com/markup-carve/carve-go/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/markup-carve/carve-go/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/markup-carve/carve-go/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/markup-carve/carve-go/compare/v0.1.11...v0.2.0
 [0.1.11]: https://github.com/markup-carve/carve-go/compare/v0.1.10...v0.1.11
 [0.1.10]: https://github.com/markup-carve/carve-go/compare/v0.1.9...v0.1.10
