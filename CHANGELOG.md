@@ -9,6 +9,21 @@ line of Go changing, so rebuilds get an entry of their own.
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-15
+
+Built on carve 0.2.2 (#149). The embedded WASI engine comes from carve-rs
+0.2.2 at `bbc672d08c4bdf93238fbaab82ea639cd80b7ec8`.
+
+### Fixes
+
+- Markdown export keeps the asterisks around nested emphasis or strong text at the beginning or end of an enclosing mark (#149).
+
+### Improvements
+
+- Pass `alignmentClasses` to `ImportDocumentWithOptions` to map HTML alignment to CSS classes of your choice (#149).
+
+**Full Changelog**: https://github.com/markup-carve/carve-go/compare/v0.2.1...v0.2.2
+
 ## [0.2.1] - 2026-12-12
 
 Built on carve 0.2.1. The embedded WASI engine is built from the published
@@ -361,7 +376,8 @@ First release. `ToHTML` and the AST surface over a carve-rs engine embedded as
 WebAssembly and driven with wazero, so the module has no cgo and no external
 process.
 
-[Unreleased]: https://github.com/markup-carve/carve-go/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/markup-carve/carve-go/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/markup-carve/carve-go/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/markup-carve/carve-go/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/markup-carve/carve-go/compare/v0.1.11...v0.2.0
 [0.1.11]: https://github.com/markup-carve/carve-go/compare/v0.1.10...v0.1.11
