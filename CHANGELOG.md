@@ -9,6 +9,23 @@ line of Go changing, so rebuilds get an entry of their own.
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-19
+
+Built on carve 0.2.3 (#150). The embedded WASI engine comes from carve-rs
+0.2.3 at `cc013410aacf2cefd53bc5f9391e929023a12d4e`.
+
+### Fixes
+
+- The refreshed engine brings carve-rs 0.2.3 fixes to the parser, writer, formatter, lint, HTML import and diagnostic ranges (#150).
+
+### Improvements
+
+- Style lint checks are opt-in. `Lint` leaves them out unless `LintOptions.Rules` turns them on, and six checks report fewer false positives (#150).
+- Code and div fence openers accept attributes and merge them with the attributes above the fence (#150).
+- HTML round trips keep frontmatter formats, attributes and values (#150).
+
+**Full Changelog**: https://github.com/markup-carve/carve-go/compare/v0.2.2...v0.2.3
+
 ## [0.2.2] - 2026-12-15
 
 Built on carve 0.2.2 (#149). The embedded WASI engine comes from carve-rs
@@ -376,7 +393,8 @@ First release. `ToHTML` and the AST surface over a carve-rs engine embedded as
 WebAssembly and driven with wazero, so the module has no cgo and no external
 process.
 
-[Unreleased]: https://github.com/markup-carve/carve-go/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/markup-carve/carve-go/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/markup-carve/carve-go/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/markup-carve/carve-go/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/markup-carve/carve-go/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/markup-carve/carve-go/compare/v0.1.11...v0.2.0
