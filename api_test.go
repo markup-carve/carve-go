@@ -495,3 +495,34 @@ func TestWriteOptionsHaveOnlyWriterFields(t *testing.T) {
 		t.Fatalf("format: %q (%v)", formatted, err)
 	}
 }
+
+func TestStyleLintIsOptIn(t *testing.T) {
+	source := "= a\n\n# b\n"
+	mixed := func(entries []Diagnostic) bool {
+		for _, entry := range entries {
+			if entry.Code == "heading-marker-mixed" {
+				return true
+			}
+		}
+		return false
+	}
+	entries, err := Lint(context.Background(), source, LintOptions{})
+	if err != nil || mixed(entries) {
+		t.Fatalf("default lint reported a style rule: %+v (%v)", entries, err)
+	}
+	entries, err = Lint(context.Background(), source, LintOptions{Rules: map[string]string{"heading-marker-mixed": "on"}})
+	if err != nil || !mixed(entries) {
+		t.Fatalf("opted-in style rule missing: %+v (%v)", entries, err)
+	}
+}
+
+func TestFenceOpenerAttributes(t *testing.T) {
+	html, err := ToHTML("{.a}\n```go {.b #c}\nfmt\n```\n")
+	if err != nil || html != `<pre id="c" class="a b"><code class="language-go">fmt`+"\n</code></pre>" {
+		t.Fatalf("code fence: %q (%v)", html, err)
+	}
+	html, err = ToHTML("::: note {.b}\nx\n:::\n")
+	if err != nil || !strings.Contains(html, `class="admonition note b"`) {
+		t.Fatalf("div fence: %q (%v)", html, err)
+	}
+}
