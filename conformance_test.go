@@ -132,6 +132,9 @@ func loadClauseCases(t *testing.T, dir string) []conformanceEntry {
 			entries = append(entries, loadConformance(t, filepath.Join(dir, "clause-cases", file.Name()), "cases")...)
 		}
 	}
+	if len(entries) == 0 {
+		t.Fatal("CARVE_CONFORMANCE: clause-cases/ holds no case file")
+	}
 	number := func(id string) int {
 		n, err := strconv.Atoi(strings.TrimPrefix(id, "CC-"))
 		if err != nil {
