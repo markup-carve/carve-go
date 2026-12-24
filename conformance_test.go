@@ -13,7 +13,7 @@ import (
 )
 
 // TestConformance renders every `render` entry of spec/0.2/conformance
-// (examples.json and clause-cases.json) that states expected.html and compares
+// (examples.json and the clause cases) that states expected.html and compares
 // the HTML byte for byte. CARVE_CONFORMANCE names the conformance directory;
 // unset, the test skips. CARVE_CORPUS_MAX_DIVERGENCE is the tolerance.
 //
@@ -113,6 +113,23 @@ func loadConformance(t *testing.T, path, list string) []conformanceEntry {
 	return entries
 }
 
+// Specs up to 0.2.3 hold all clause cases in one file, later ones in one file per clause.
+func loadClauseCases(t *testing.T, dir string) []conformanceEntry {
+	t.Helper()
+	paths, err := filepath.Glob(filepath.Join(dir, "clause-cases", "*.json"))
+	if err != nil {
+		t.Fatalf("CARVE_CONFORMANCE: %v", err)
+	}
+	if len(paths) == 0 {
+		paths = []string{filepath.Join(dir, "clause-cases.json")}
+	}
+	var entries []conformanceEntry
+	for _, path := range paths {
+		entries = append(entries, loadConformance(t, path, "cases")...)
+	}
+	return entries
+}
+
 func TestConformance(t *testing.T) {
 	dir := os.Getenv("CARVE_CONFORMANCE")
 	if dir == "" {
@@ -133,7 +150,7 @@ func TestConformance(t *testing.T) {
 			entries = append(entries, e)
 		}
 	}
-	for _, e := range loadConformance(t, filepath.Join(dir, "clause-cases.json"), "cases") {
+	for _, e := range loadClauseCases(t, dir) {
 		// A clause case without kind is a render (conformance README).
 		if e.Kind == "" || e.Kind == "render" {
 			entries = append(entries, e)
