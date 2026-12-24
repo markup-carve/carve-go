@@ -3,7 +3,9 @@ package carve
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
@@ -113,20 +115,31 @@ func loadConformance(t *testing.T, path, list string) []conformanceEntry {
 	return entries
 }
 
-// Specs up to 0.2.3 hold all clause cases in one file, later ones in one file per clause.
+// Specs up to 0.2.3 hold all clause cases in one file, later ones in one file per clause,
+// to be read in the order of the case number (conformance README).
 func loadClauseCases(t *testing.T, dir string) []conformanceEntry {
 	t.Helper()
-	paths, err := filepath.Glob(filepath.Join(dir, "clause-cases", "*.json"))
+	files, err := os.ReadDir(filepath.Join(dir, "clause-cases"))
+	if errors.Is(err, fs.ErrNotExist) {
+		return loadConformance(t, filepath.Join(dir, "clause-cases.json"), "cases")
+	}
 	if err != nil {
 		t.Fatalf("CARVE_CONFORMANCE: %v", err)
 	}
-	if len(paths) == 0 {
-		paths = []string{filepath.Join(dir, "clause-cases.json")}
-	}
 	var entries []conformanceEntry
-	for _, path := range paths {
-		entries = append(entries, loadConformance(t, path, "cases")...)
+	for _, file := range files {
+		if filepath.Ext(file.Name()) == ".json" {
+			entries = append(entries, loadConformance(t, filepath.Join(dir, "clause-cases", file.Name()), "cases")...)
+		}
 	}
+	number := func(id string) int {
+		n, err := strconv.Atoi(strings.TrimPrefix(id, "CC-"))
+		if err != nil {
+			t.Fatalf("clause case id %q has no number", id)
+		}
+		return n
+	}
+	sort.SliceStable(entries, func(a, b int) bool { return number(entries[a].ID) < number(entries[b].ID) })
 	return entries
 }
 
