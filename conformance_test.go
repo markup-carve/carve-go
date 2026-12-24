@@ -3,7 +3,9 @@ package carve
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
@@ -13,7 +15,7 @@ import (
 )
 
 // TestConformance renders every `render` entry of spec/0.2/conformance
-// (examples.json and clause-cases.json) that states expected.html and compares
+// (examples.json and the clause cases) that states expected.html and compares
 // the HTML byte for byte. CARVE_CONFORMANCE names the conformance directory;
 // unset, the test skips. CARVE_CORPUS_MAX_DIVERGENCE is the tolerance.
 //
@@ -113,6 +115,37 @@ func loadConformance(t *testing.T, path, list string) []conformanceEntry {
 	return entries
 }
 
+// Specs up to 0.2.3 hold all clause cases in one file, later ones in one file per clause,
+// to be read in the order of the case number (conformance README).
+func loadClauseCases(t *testing.T, dir string) []conformanceEntry {
+	t.Helper()
+	files, err := os.ReadDir(filepath.Join(dir, "clause-cases"))
+	if errors.Is(err, fs.ErrNotExist) {
+		return loadConformance(t, filepath.Join(dir, "clause-cases.json"), "cases")
+	}
+	if err != nil {
+		t.Fatalf("CARVE_CONFORMANCE: %v", err)
+	}
+	var entries []conformanceEntry
+	for _, file := range files {
+		if filepath.Ext(file.Name()) == ".json" {
+			entries = append(entries, loadConformance(t, filepath.Join(dir, "clause-cases", file.Name()), "cases")...)
+		}
+	}
+	if len(entries) == 0 {
+		t.Fatal("CARVE_CONFORMANCE: clause-cases/ holds no case file")
+	}
+	number := func(id string) int {
+		n, err := strconv.Atoi(strings.TrimPrefix(id, "CC-"))
+		if err != nil {
+			t.Fatalf("clause case id %q has no number", id)
+		}
+		return n
+	}
+	sort.SliceStable(entries, func(a, b int) bool { return number(entries[a].ID) < number(entries[b].ID) })
+	return entries
+}
+
 func TestConformance(t *testing.T) {
 	dir := os.Getenv("CARVE_CONFORMANCE")
 	if dir == "" {
@@ -133,7 +166,7 @@ func TestConformance(t *testing.T) {
 			entries = append(entries, e)
 		}
 	}
-	for _, e := range loadConformance(t, filepath.Join(dir, "clause-cases.json"), "cases") {
+	for _, e := range loadClauseCases(t, dir) {
 		// A clause case without kind is a render (conformance README).
 		if e.Kind == "" || e.Kind == "render" {
 			entries = append(entries, e)
