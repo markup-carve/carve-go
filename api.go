@@ -222,7 +222,7 @@ func renderHTML(ctx context.Context, source string, options Options) (string, er
 	var result struct {
 		HTML string `json:"html"`
 	}
-	err = Call(ctx, map[string]any{"call": "render", "source": source, "options": opts}, &result)
+	err = Call(ctx, withSource(map[string]any{"call": "render", "options": opts}, source), &result)
 	return result.HTML, err
 }
 func RenderWithDiagnostics(ctx context.Context, source string, options Options) (RenderResult, error) {
@@ -231,7 +231,7 @@ func RenderWithDiagnostics(ctx context.Context, source string, options Options) 
 		return RenderResult{}, err
 	}
 	var result RenderResult
-	err = Call(ctx, map[string]any{"call": "renderWithDiagnostics", "source": source, "options": opts}, &result)
+	err = Call(ctx, withSource(map[string]any{"call": "renderWithDiagnostics", "options": opts}, source), &result)
 	return result, err
 }
 func ToHTML(source string) (string, error) {
@@ -256,7 +256,7 @@ func Parse(ctx context.Context, source string, options Options) (ParseResult, er
 		return ParseResult{}, err
 	}
 	var result ParseResult
-	err = Call(ctx, map[string]any{"call": "parseWithDiagnostics", "source": source, "options": opts}, &result)
+	err = Call(ctx, withSource(map[string]any{"call": "parseWithDiagnostics", "options": opts}, source), &result)
 	return result, err
 }
 func ParseAST(source string) (json.RawMessage, error) {
@@ -334,7 +334,7 @@ func formatSource(ctx context.Context, source string, opts map[string]any) (stri
 	var result struct {
 		Source string `json:"source"`
 	}
-	err := Call(ctx, map[string]any{"call": "format", "source": source, "options": opts}, &result)
+	err := Call(ctx, withSource(map[string]any{"call": "format", "options": opts}, source), &result)
 	if unavailable(err) {
 		return "", fmt.Errorf("carve: carve writer not available yet: %w", err)
 	}
@@ -355,7 +355,7 @@ func ImportDocumentWithOptions(ctx context.Context, source, format string, optio
 		options = map[string]any{}
 	}
 	var result json.RawMessage
-	err := Call(ctx, map[string]any{"call": "importDocument", "source": source, "from": format, "options": options}, &result)
+	err := Call(ctx, map[string]any{"call": "importDocument", "source": decodeSource(source), "from": format, "options": options}, &result)
 	if unavailable(err) {
 		return nil, fmt.Errorf("carve: %s importer not available yet: %w", format, err)
 	}

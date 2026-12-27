@@ -14,6 +14,8 @@ The default escapes raw HTML and applies the engine's URL policy. Set `Options.R
 
 `Parse`, `RenderTree`, `Lint`, `RenderWithIncludes`, `WriteTree`, `Format`, and `ImportDocument` use public JSON calls. `EncodeTree`, `DecodeTree`, `ValidateTree`, and `IncludeDependencies` expose other tree calls. `Call` accepts another public tooling call without a typed helper. Trees use the Carve 0.2 AST schema; diagnostic ranges use UTF-8 byte offsets.
 
+A source may hold invalid UTF-8. Each maximal invalid part reads as one U+FFFD, and positions still count the bytes you passed. Such a source takes two to five times as long as valid text. Above 1 MiB, positions count each U+FFFD as three bytes instead. `Call` encodes a request as it is: pass such a source as `sourceBytes`, a list of integers such as `[]int`, not as `source` or `[]byte`. `importDocument` takes text only.
+
 A call the engine refuses returns an `*EngineError`. `Name` and `Category` identify the error. `Option`, `Path`, and `Reason` locate a refused option or tree field, and `Diagnostics` lists the losses of a refused render or write.
 
 `Lint` runs the catalog rules that are on by default. Style checks such as `heading-marker-mixed` and `table-column-arity` are off by default; turn one on with `LintOptions{Rules: map[string]string{"heading-marker-mixed": "on"}}`.
