@@ -170,6 +170,25 @@ func TestLintAndValidation(t *testing.T) {
 	}
 }
 
+func TestEngineErrorDetails(t *testing.T) {
+	var engineErr *EngineError
+	_, err := Format(context.Background(), "= \r", false)
+	if !errors.As(err, &engineErr) || len(engineErr.Diagnostics) != 1 {
+		t.Fatalf("write error: %+v (%v)", engineErr, err)
+	}
+	loss := engineErr.Diagnostics[0]
+	if loss.Code != "structure-unspellable" || loss.Path != "/children/0" || loss.Range == nil || *loss.Range != (Range{0, 3}) {
+		t.Errorf("write loss: %+v", loss)
+	}
+	_, err = ToHTMLOptions("Hi", Options{Extensions: []string{"carve.nope"}})
+	if !errors.As(err, &engineErr) {
+		t.Fatalf("option error: %v", err)
+	}
+	if engineErr.Option != "extensions" || engineErr.Path != "/extensions" || engineErr.Reason != "invalid-value" {
+		t.Errorf("option error: %+v", engineErr)
+	}
+}
+
 func TestStandardExtensions(t *testing.T) {
 	html, err := ToHTMLOptions(":wiki[Page]", Options{Extensions: []string{"carve.wiki"}})
 	if err != nil || html != "<p>Page</p>" {
