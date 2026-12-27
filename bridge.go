@@ -1,5 +1,4 @@
 // Package carve runs the Carve 0.2 Rust engine through its WASI JSON call boundary.
-// It is separate from the root package, which retains the Carve 0.1 contract.
 package carve
 
 import (
@@ -53,6 +52,13 @@ type EngineError struct {
 	Category string `json:"category"`
 	Status   int    `json:"status"`
 	Message  string `json:"message"`
+	// Option names the refused option of a CarveOptionError.
+	Option string `json:"option,omitempty"`
+	// Path is a JSON pointer into the options or the tree of the call.
+	Path   string `json:"path,omitempty"`
+	Reason string `json:"reason,omitempty"`
+	// Diagnostics holds the losses of a CarveRenderError or CarveWriteError.
+	Diagnostics []Diagnostic `json:"diagnostics,omitempty"`
 }
 
 func (e *EngineError) Error() string { return "carve: " + e.Message }

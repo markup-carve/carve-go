@@ -14,6 +14,8 @@ The default escapes raw HTML and applies the engine's URL policy. Set `Options.R
 
 `Parse`, `RenderTree`, `Lint`, `RenderWithIncludes`, `WriteTree`, `Format`, and `ImportDocument` use public JSON calls. `EncodeTree`, `DecodeTree`, `ValidateTree`, and `IncludeDependencies` expose other tree calls. `Call` accepts another public tooling call without a typed helper. Trees use the Carve 0.2 AST schema; diagnostic ranges use UTF-8 byte offsets.
 
+A call the engine refuses returns an `*EngineError`. `Name` and `Category` identify the error. `Option`, `Path`, and `Reason` locate a refused option or tree field, and `Diagnostics` lists the losses of a refused render or write.
+
 `Lint` runs the catalog rules that are on by default. Style checks such as `heading-marker-mixed` and `table-column-arity` are off by default; turn one on with `LintOptions{Rules: map[string]string{"heading-marker-mixed": "on"}}`.
 
 `WriteTree` accepts `WriteOptions{AlignTables}` for tree writer settings. Source normalization belongs to `Format`, not `WriteTree`. `Write` takes source and a target: HTML applies render options, Markdown reads only `HeadingShift`, and the other targets reject options. `Render` with `OutputCarve` formats the source and reads only `Extensions`. `Write` and `Format` return an error when Carve source cannot spell the document; `WriteTree` returns the output with its diagnostics instead. The writer targets are HTML, canonical Carve (`ToCarve` and `Format`), Markdown (`ToMarkdown`), plain text (`ToPlainText`), and ANSI (`ToANSI`).
