@@ -4,7 +4,7 @@ The package embeds `internal/wasm/carve.wasm`, a `carve call` WASI command built
 
 ## Rendering and options
 
-`ToHTML` renders Carve to HTML. Use `ToHTMLContext` for cancellation or a deadline, or `ToHTMLOptions` to set render options. Calls are safe across goroutines. `Render` selects a writer target; `ToHTMLStatic` selects static HTML. `RenderWithDiagnostics` returns HTML and diagnostics.
+`ToHTML` renders Carve to HTML. Use `ToHTMLContext` for cancellation or a deadline, or `ToHTMLOptions` to set render options. Calls are safe across goroutines. `Render` selects a writer target; `ToHTMLStatic` selects static HTML. `RenderWithDiagnostics` returns HTML and diagnostics. With `StrictLosses`, the helpers that return only a string fail on a loss, while `RenderWithDiagnostics` and `RenderWithIncludes` return empty output and report the loss as a diagnostic with severity `error`.
 
 The default escapes raw HTML and applies the engine's URL policy. Set `Options.RawHTML` only for trusted source. `Options.URLPolicy` selects an allow or deny list of URL schemes. `Options.Mode` accepts `interactive` or `static`. `Options.Profile`, `HeadingIDs`, `HeadingShift` (0 through 5, added to each heading level), `Symbols`, `StrictLosses`, `Roundtrip`, and `SourceLines` pass through to the engine.
 
@@ -16,7 +16,7 @@ The default escapes raw HTML and applies the engine's URL policy. Set `Options.R
 
 `Lint` runs the catalog rules that are on by default. Style checks such as `heading-marker-mixed` and `table-column-arity` are off by default; turn one on with `LintOptions{Rules: map[string]string{"heading-marker-mixed": "on"}}`.
 
-`WriteTree` accepts `WriteOptions{AlignTables}` for tree writer settings. Source normalization belongs to `Format`, not `WriteTree`. `Write` takes source and a target: HTML applies render options, while other targets reject options their writers cannot read. The writer targets are HTML, canonical Carve (`ToCarve` and `Format`), Markdown (`ToMarkdown`), plain text (`ToPlainText`), and ANSI (`ToANSI`).
+`WriteTree` accepts `WriteOptions{AlignTables}` for tree writer settings. Source normalization belongs to `Format`, not `WriteTree`. `Write` takes source and a target: HTML applies render options, Markdown reads only `HeadingShift`, and the other targets reject options. `Render` with `OutputCarve` formats the source and reads only `Extensions`. `Write` and `Format` return an error when Carve source cannot spell the document; `WriteTree` returns the output with its diagnostics instead. The writer targets are HTML, canonical Carve (`ToCarve` and `Format`), Markdown (`ToMarkdown`), plain text (`ToPlainText`), and ANSI (`ToANSI`).
 
 `FromHTML` returns an `importDocument` record with a tree, source, and diagnostics. `ImportDocument` also accepts `gfm`, `markdown` (CommonMark), and `djot`. `FromMarkdown` imports GitHub Flavored Markdown. These importers are outside the Carve 0.2 specification. `ImportDocumentWithOptions` passes options such as `rawHtml`, `adapter`, `strictLosses`, and the HTML node budget `maxNodes` to the engine.
 

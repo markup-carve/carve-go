@@ -78,7 +78,11 @@ func RenderContext(ctx context.Context, source string, format OutputFormat, opti
 		return renderHTML(ctx, source, options)
 	}
 	if format == OutputCarve {
-		return Format(ctx, source, false)
+		opts, err := options.data()
+		if err != nil {
+			return "", err
+		}
+		return formatSource(ctx, source, opts)
 	}
 	return Write(ctx, source, string(format), options)
 }
@@ -209,7 +213,16 @@ func ValidateTree(ctx context.Context, tree json.RawMessage) error {
 }
 
 func renderHTML(ctx context.Context, source string, options Options) (string, error) {
-	result, err := RenderWithDiagnostics(ctx, source, options)
+	opts, err := options.data()
+	if err != nil {
+		return "", err
+	}
+	// renderWithDiagnostics reports a refused strictLosses render as a
+	// diagnostic; only render turns it into an error.
+	var result struct {
+		HTML string `json:"html"`
+	}
+	err = Call(ctx, map[string]any{"call": "render", "source": source, "options": opts}, &result)
 	return result.HTML, err
 }
 func RenderWithDiagnostics(ctx context.Context, source string, options Options) (RenderResult, error) {
@@ -255,8 +268,24 @@ func ParseASTContext(ctx context.Context, source string) (json.RawMessage, error
 	return result.Tree, err
 }
 
-// Write sends a resolved tree to the named 0.2 writer registry target.
-// The current WASI engine has only the html writer; other target names remain stable.
+// writerOptions returns the options the writer of target reads and refuses the
+// rest. Only the Markdown export reads one, headingShift (C2-H-209).
+func writerOptions(target string, opts map[string]any) (map[string]any, error) {
+	read := map[string]any{}
+	for name, value := range opts {
+		if target != string(OutputMarkdown) || name != "headingShift" {
+			return nil, errors.New("carve: this writer does not read render options")
+		}
+		read[name] = value
+	}
+	return read, nil
+}
+
+// Write sends source to the named writer registry target: "html", "markdown",
+// "plain", "ansi" or "carve". The html target reads every render option,
+// markdown only HeadingShift; the others refuse options. A tree that Carve
+// source cannot spell is an error; WriteTree returns the output with its
+// diagnostics instead.
 func Write(ctx context.Context, source string, target string, options Options) (string, error) {
 	if target == "html" {
 		return renderHTML(ctx, source, options)
@@ -265,14 +294,21 @@ func Write(ctx context.Context, source string, target string, options Options) (
 	if err != nil {
 		return "", err
 	}
-	if len(opts) != 0 {
-		return "", errors.New("carve: this writer does not read render options")
-	}
-	parsed, err := Parse(ctx, source, options)
+	opts, err = writerOptions(target, opts)
 	if err != nil {
 		return "", err
 	}
-	result, err := WriteTree(ctx, parsed.Tree, target, WriteOptions{})
+	parsed, err := Parse(ctx, source, Options{})
+	if err != nil {
+		return "", err
+	}
+	var result struct {
+		Output string `json:"output"`
+	}
+	err = Call(ctx, map[string]any{"call": "write", "tree": parsed.Tree, "target": target, "options": opts}, &result)
+	if unavailable(err) {
+		return "", fmt.Errorf("carve: %s writer not available yet: %w", target, err)
+	}
 	return result.Output, err
 }
 func ToMarkdown(source string) (string, error) {
@@ -291,6 +327,10 @@ func Format(ctx context.Context, source string, alignTables bool) (string, error
 	if alignTables {
 		opts["alignTables"] = true
 	}
+	return formatSource(ctx, source, opts)
+}
+
+func formatSource(ctx context.Context, source string, opts map[string]any) (string, error) {
 	var result struct {
 		Source string `json:"source"`
 	}
