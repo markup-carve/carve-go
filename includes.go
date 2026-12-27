@@ -151,7 +151,7 @@ func RenderWithIncludesContext(ctx context.Context, source string, format Output
 	defer root.Close()
 	mount := confinedFS{root: root}
 	var parsed ParseResult
-	err = callFS(ctx, map[string]any{"call": "parseWithDiagnostics", "source": source, "options": parseOpts}, &parsed, mount)
+	err = callFS(ctx, withSource(map[string]any{"call": "parseWithDiagnostics", "options": parseOpts}, source), &parsed, mount)
 	if err != nil {
 		return IncludeResult{}, err
 	}
@@ -170,7 +170,7 @@ func RenderWithIncludesContext(ctx context.Context, source string, format Output
 		// parse entries too.
 		renderOpts["includes"] = parseOpts["includes"]
 		var rendered RenderResult
-		err = callFS(ctx, map[string]any{"call": "renderWithDiagnostics", "source": source, "options": renderOpts}, &rendered, mount)
+		err = callFS(ctx, withSource(map[string]any{"call": "renderWithDiagnostics", "options": renderOpts}, source), &rendered, mount)
 		if err != nil {
 			return IncludeResult{}, err
 		}

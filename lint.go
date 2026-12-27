@@ -26,7 +26,7 @@ func Lint(ctx context.Context, source string, opts LintOptions) ([]Diagnostic, e
 		Diagnostics []Diagnostic `json:"diagnostics"`
 	}
 	if opts.Include == nil {
-		err := Call(ctx, map[string]any{"call": "lint", "source": source, "options": options}, &result)
+		err := Call(ctx, withSource(map[string]any{"call": "lint", "options": options}, source), &result)
 		return result.Diagnostics, err
 	}
 	file, err := opts.Include.guestFile()
@@ -39,6 +39,6 @@ func Lint(ctx context.Context, source string, opts LintOptions) ([]Diagnostic, e
 	}
 	defer root.Close()
 	options["includes"] = map[string]any{"root": "/carve-root", "file": file}
-	err = callFS(ctx, map[string]any{"call": "lint", "source": source, "options": options}, &result, confinedFS{root: root})
+	err = callFS(ctx, withSource(map[string]any{"call": "lint", "options": options}, source), &result, confinedFS{root: root})
 	return result.Diagnostics, err
 }

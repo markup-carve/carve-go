@@ -65,6 +65,7 @@ func (e *EngineError) Error() string { return "carve: " + e.Message }
 
 // Call invokes a 0.2 tooling call. Request and result use the JSON names in
 // the public 0.2 tooling contract. Each call has a fresh WASI instance.
+// A source with invalid UTF-8 goes in sourceBytes, a list of integers.
 func Call(ctx context.Context, request any, result any) error {
 	return callFS(ctx, request, result, nil)
 }
