@@ -545,3 +545,95 @@ func TestFenceOpenerAttributes(t *testing.T) {
 		t.Fatalf("div fence: %q (%v)", html, err)
 	}
 }
+
+func TestStrictLossesRefuseTheRender(t *testing.T) {
+	const source = "[x](javascript:a)"
+	opts := Options{StrictLosses: true}
+	for name, render := range map[string]func() (string, error){
+		"ToHTMLOptions": func() (string, error) { return ToHTMLOptions(source, opts) },
+		"Render":        func() (string, error) { return Render(source, OutputHTML, opts) },
+		"Write":         func() (string, error) { return Write(context.Background(), source, "html", opts) },
+	} {
+		html, err := render()
+		var engineErr *EngineError
+		if html != "" || !errors.As(err, &engineErr) || engineErr.Name != "CarveRenderError" {
+			t.Errorf("%s: %q (%v)", name, html, err)
+		}
+	}
+	record, err := RenderWithDiagnostics(context.Background(), source, opts)
+	if err != nil || record.HTML != "" || len(record.Diagnostics) != 1 || record.Diagnostics[0].Severity != "error" {
+		t.Fatalf("render record: %+v (%v)", record, err)
+	}
+}
+
+// C2-W-134: a heading that holds a carriage return has no Carve spelling.
+func TestWriteRefusesUnspellableSource(t *testing.T) {
+	out, err := Write(context.Background(), "= \r", "carve", Options{})
+	var engineErr *EngineError
+	if out != "" || !errors.As(err, &engineErr) || engineErr.Name != "CarveWriteError" {
+		t.Fatalf("Write: %q (%v)", out, err)
+	}
+	tree, err := ParseAST("= \r")
+	if err != nil {
+		t.Fatal(err)
+	}
+	written, err := WriteTree(context.Background(), tree, "carve", WriteOptions{})
+	if err != nil || len(written.Diagnostics) != 1 || written.Diagnostics[0].Code != "structure-unspellable" {
+		t.Fatalf("WriteTree: %+v (%v)", written, err)
+	}
+}
+
+func TestHeadingShiftInMarkdown(t *testing.T) {
+	opts := Options{HeadingShift: 1}
+	if out, err := Render("= Hello\n", OutputMarkdown, opts); err != nil || out != "## Hello\n" {
+		t.Fatalf("Markdown: %q (%v)", out, err)
+	}
+	for _, format := range []OutputFormat{OutputPlainText, OutputANSI, OutputCarve} {
+		if out, err := Render("= Hello\n", format, opts); err == nil {
+			t.Errorf("%s accepted headingShift: %q", format, out)
+		}
+	}
+	if _, err := Render("= Hello\n", OutputMarkdown, Options{HeadingShift: 1, RawHTML: true}); err == nil {
+		t.Error("Markdown accepted rawHtml")
+	}
+}
+
+func TestHeadingShiftWithIncludes(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "part.crv"), []byte("= Part\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	inc := Include{Root: root, SourcePath: filepath.Join(root, "main.crv")}
+	for format, want := range map[OutputFormat][]string{
+		OutputHTML:     {"<h2>Main</h2>", "<h2>Part</h2>"},
+		OutputMarkdown: {"## Main\n", "## Part\n"},
+	} {
+		result, err := RenderWithIncludes("= Main\n\n{{ part.crv }}\n", format, Options{HeadingShift: 1}, inc)
+		if err != nil {
+			t.Errorf("%s: %v", format, err)
+			continue
+		}
+		for _, heading := range want {
+			if !strings.Contains(result.Output, heading) {
+				t.Errorf("%s: %q lacks %q", format, result.Output, heading)
+			}
+		}
+	}
+	if _, err := RenderWithIncludes("= Main\n", OutputPlainText, Options{HeadingShift: 1}, inc); err == nil {
+		t.Error("plain text accepted headingShift")
+	}
+}
+
+func TestRenderCarveReadsItsOptions(t *testing.T) {
+	out, err := Render("# Hello", OutputCarve, Options{Extensions: []string{"carve.tabs"}})
+	if err != nil || out != "= Hello\n" {
+		t.Fatalf("extensions: %q (%v)", out, err)
+	}
+	for _, opts := range []Options{{Extensions: []string{"carve.nope"}}, {RawHTML: true}, {Mode: "static"}} {
+		out, err := Render("# Hello", OutputCarve, opts)
+		var engineErr *EngineError
+		if out != "" || !errors.As(err, &engineErr) || engineErr.Name != "CarveOptionError" {
+			t.Errorf("options %+v: %q (%v)", opts, out, err)
+		}
+	}
+}

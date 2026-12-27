@@ -134,10 +134,13 @@ func RenderWithIncludesContext(ctx context.Context, source string, format Output
 	if err != nil {
 		return IncludeResult{}, err
 	}
-	if format != "" && format != OutputHTML && len(parseOpts) != 0 {
-		return IncludeResult{}, errors.New("carve: this writer does not read render options")
+	var writeOpts map[string]any
+	if format != "" && format != OutputHTML {
+		if writeOpts, err = writerOptions(string(format), parseOpts); err != nil {
+			return IncludeResult{}, err
+		}
 	}
-	for _, key := range []string{"mode", "profile", "rawHtml", "urlPolicy", "strictLosses", "roundtrip", "sourceLines", "symbols", "renderers"} {
+	for _, key := range []string{"headingShift", "mode", "profile", "rawHtml", "urlPolicy", "strictLosses", "roundtrip", "sourceLines", "symbols", "renderers"} {
 		delete(parseOpts, key)
 	}
 	parseOpts["includes"] = map[string]any{"root": "/carve-root", "file": file}
@@ -177,7 +180,7 @@ func RenderWithIncludesContext(ctx context.Context, source string, format Output
 		Output      string       `json:"output"`
 		Diagnostics []Diagnostic `json:"diagnostics"`
 	}
-	err = Call(ctx, map[string]any{"call": "write", "tree": parsed.Tree, "target": string(format)}, &written)
+	err = Call(ctx, map[string]any{"call": "write", "tree": parsed.Tree, "target": string(format), "options": writeOpts}, &written)
 	if unavailable(err) {
 		return IncludeResult{}, fmt.Errorf("carve: %s writer not available yet: %w", format, err)
 	}

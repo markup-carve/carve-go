@@ -6,7 +6,7 @@ From 0.2 on, the root package `github.com/markup-carve/carve-go` is the Carve 0.
 
 | 0.1 | 0.2 |
 | --- | --- |
-| `ToHTML`, `ToHTMLOptions` | Same helper names, backed by `renderWithDiagnostics` |
+| `ToHTML`, `ToHTMLOptions` | Same helper names, backed by the `render` call |
 | `Render(source, target, opts)` | Same call shape and named writer targets |
 | `Options.Safe: true` | The 0.2 default has `rawHtml: false` and a denying URL policy. Use `Options.RawHTML: true` only for trusted source. |
 | `Options.Static: true` | `Options.Mode: "static"` |
