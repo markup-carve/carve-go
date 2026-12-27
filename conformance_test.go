@@ -37,8 +37,11 @@ type conformanceEntry struct {
 }
 
 func renderConformanceEntry(e conformanceEntry, opts Options) (string, error) {
+	// The corpus states the render record: a refused strictLosses render has
+	// empty HTML and an error diagnostic, where ToHTMLOptions returns an error.
 	if len(e.Host) == 0 {
-		return ToHTMLOptions(*e.Input, opts)
+		result, err := RenderWithDiagnostics(context.Background(), *e.Input, opts)
+		return result.HTML, err
 	}
 	options, err := opts.data()
 	if err != nil {
