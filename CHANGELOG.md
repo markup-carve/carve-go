@@ -9,6 +9,25 @@ line of Go changing, so rebuilds get an entry of their own.
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-30
+
+### Fixes
+
+- `ToHTMLOptions`, `Render` and `Write` return the engine's `CarveRenderError` when `StrictLosses` refuses a document. They used to return an empty string without an error (#153).
+- `Write` with the `carve` target returns a `CarveWriteError` when Carve source cannot spell the document. It used to return source that reads back as another document. `WriteTree` still returns the output with its diagnostics (#153).
+- `RenderWithIncludes` works with `HeadingShift`, and the Markdown target reads that option in `Render`, `Write` and `RenderWithIncludes` (#153).
+- `Render` with `OutputCarve` reads `Extensions` and returns an error for any other option. It used to ignore all of them (#153).
+- A source with invalid UTF-8 keeps its text and its byte positions: each invalid part becomes one U+FFFD. Above 1 MiB, positions count each U+FFFD as three bytes (#156).
+- `StandardExtensions` lists the five names it left out, among them the `dot` and `puml` diagram fences (#157).
+
+### Improvements
+
+- `LintOptions.Extensions` names the extensions a document is rendered with, so `Lint` no longer reports a link to an anchor that an extension writes, such as a glossary, as broken (#157).
+- `EngineError` has `Option`, `Path`, `Reason` and `Diagnostics`, which show the refused option or tree field and the losses of a refused render or write (#154).
+- The reference documents BBCode import through `ImportDocument` (#157).
+
+**Full Changelog**: https://github.com/markup-carve/carve-go/compare/v0.2.3...v0.2.4
+
 ## [0.2.3] - 2026-12-19
 
 Built on carve 0.2.3 (#150). The embedded WASI engine comes from carve-rs
@@ -393,7 +412,8 @@ First release. `ToHTML` and the AST surface over a carve-rs engine embedded as
 WebAssembly and driven with wazero, so the module has no cgo and no external
 process.
 
-[Unreleased]: https://github.com/markup-carve/carve-go/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/markup-carve/carve-go/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/markup-carve/carve-go/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/markup-carve/carve-go/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/markup-carve/carve-go/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/markup-carve/carve-go/compare/v0.2.0...v0.2.1
