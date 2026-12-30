@@ -25,7 +25,7 @@ From 0.2 on, the root package `github.com/markup-carve/carve-go` is the Carve 0.
 | 0.1 | 0.2 |
 | --- | --- |
 | `ParseAST` | Same helper, returning an AST 3.0 tree; `Parse` also returns diagnostics. `RenderTree`, `EncodeTree`, `DecodeTree`, and `ValidateTree` operate on that tree. Positions and diagnostic ranges are UTF-8 byte offsets. |
-| `LintWithOptions` with `Bundle` and `CaptionHints` | `Lint(ctx, source, LintOptions{Rules, Platforms, Include})`. Rules use the 0.2 rule catalog and values `on` or `off`. |
+| `LintWithOptions` with `Bundle` and `CaptionHints` | `Lint(ctx, source, LintOptions{Rules, Platforms, Include, Extensions})`. Rules use the 0.2 rule catalog and values `on` or `off`. |
 | `RenderWithIncludes(source, target, opts, inc)` | Same call shape, with `RenderWithIncludesContext` for cancellation. `Include` still carries an absolute root and source path. The result has diagnostics and dependencies. It also keeps `Warnings` and `SuppressedWarnings` for Hugo callers. Each dependency has the 0.2 `Read` flag, the familiar `Resolved` alias, and a `HostPath` for a read file. `IncludeDependencies` reads the raw 0.2 dependencies from a tree. |
 | `FromHTML` | Same entry point, returning the 0.2 `importDocument` record. |
 | `FromMarkdown` | Same entry point, returning the 0.2 `importDocument` record for GitHub Flavored Markdown. Markdown import is outside the 0.2 specification (C2-T-003). |

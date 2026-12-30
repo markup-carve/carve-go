@@ -18,11 +18,11 @@ A source may hold invalid UTF-8. Each maximal invalid part reads as one U+FFFD, 
 
 A call the engine refuses returns an `*EngineError`. `Name` and `Category` identify the error. `Option`, `Path`, and `Reason` locate a refused option or tree field, and `Diagnostics` lists the losses of a refused render or write.
 
-`Lint` runs the catalog rules that are on by default. Style checks such as `heading-marker-mixed` and `table-column-arity` are off by default; turn one on with `LintOptions{Rules: map[string]string{"heading-marker-mixed": "on"}}`.
+`Lint` runs the catalog rules that are on by default. Style checks such as `heading-marker-mixed` and `table-column-arity` are off by default; turn one on with `LintOptions{Rules: map[string]string{"heading-marker-mixed": "on"}}`. Set `LintOptions.Extensions` to the names you render with; otherwise a link to an anchor that an extension writes, such as a glossary, is reported as broken.
 
 `WriteTree` accepts `WriteOptions{AlignTables}` for tree writer settings. Source normalization belongs to `Format`, not `WriteTree`. `Write` takes source and a target: HTML applies render options, Markdown reads only `HeadingShift`, and the other targets reject options. `Render` with `OutputCarve` formats the source and reads only `Extensions`. `Write` and `Format` return an error when Carve source cannot spell the document; `WriteTree` returns the output with its diagnostics instead. The writer targets are HTML, canonical Carve (`ToCarve` and `Format`), Markdown (`ToMarkdown`), plain text (`ToPlainText`), and ANSI (`ToANSI`).
 
-`FromHTML` returns an `importDocument` record with a tree, source, and diagnostics. `ImportDocument` also accepts `gfm`, `markdown` (CommonMark), and `djot`. `FromMarkdown` imports GitHub Flavored Markdown. These importers are outside the Carve 0.2 specification. `ImportDocumentWithOptions` passes options such as `rawHtml`, `adapter`, `strictLosses`, and the HTML node budget `maxNodes` to the engine.
+`FromHTML` returns an `importDocument` record with a tree, source, and diagnostics. `ImportDocument` also accepts `gfm`, `markdown` (CommonMark), `djot`, and `bbcode`. `FromMarkdown` imports GitHub Flavored Markdown. These importers are outside the Carve 0.2 specification. `ImportDocumentWithOptions` passes options such as `rawHtml`, `adapter`, `strictLosses`, and the HTML node budget `maxNodes` to the engine.
 
 ## Includes and untrusted input
 

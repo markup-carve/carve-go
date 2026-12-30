@@ -218,6 +218,38 @@ func TestStandardExtensions(t *testing.T) {
 	}
 }
 
+func TestDiagramAliases(t *testing.T) {
+	for name, source := range map[string]string{
+		"carve.fencedRender.dot":  "``` dot\ndigraph{}\n```\n",
+		"carve.fencedRender.puml": "``` puml\nA->B\n```\n",
+	} {
+		if !slices.Contains(StandardExtensions, name) {
+			t.Errorf("%s absent from StandardExtensions", name)
+		}
+		html, err := ToHTMLOptions(source, Options{Extensions: []string{name}, Renderers: map[string]string{name: "standard"}})
+		if err != nil || strings.Contains(html, "<code") {
+			t.Errorf("%s: %q (%v)", name, html, err)
+		}
+	}
+}
+
+// A glossary writes the anchor, so only a lint that knows the extension finds it.
+func TestLintReadsExtensions(t *testing.T) {
+	const source = "[x](#gls)\n\n::: glossary\n: a\n\n  b\n:::\n"
+	root := t.TempDir()
+	inc := &Include{Root: root, SourcePath: filepath.Join(root, "main.crv")}
+	for _, include := range []*Include{nil, inc} {
+		entries, err := Lint(context.Background(), source, LintOptions{Include: include})
+		if err != nil || len(entries) != 1 || entries[0].Code != "broken-fragment-link" {
+			t.Errorf("without extensions: %+v (%v)", entries, err)
+		}
+		entries, err = Lint(context.Background(), source, LintOptions{Include: include, Extensions: []string{"carve.glossary"}})
+		if err != nil || len(entries) != 0 {
+			t.Errorf("with carve.glossary: %+v (%v)", entries, err)
+		}
+	}
+}
+
 func TestNavigationExtensions(t *testing.T) {
 	names := []string{"carve.autolink", "carve.externalLinks", "carve.headingNumbers", "carve.headingPermalinks", "carve.headingReference", "carve.linkPolicy", "carve.toc", "carve.tocPlacement"}
 	for _, name := range names {
@@ -462,7 +494,7 @@ func TestMarkdownImport(t *testing.T) {
 	if err := json.Unmarshal(got, &record); err != nil || !strings.Contains(record.Source, "|=") || len(record.Tree) == 0 {
 		t.Fatalf("GFM table did not import as a Carve table: %q (%v)", record.Source, err)
 	}
-	for _, format := range []string{"html", "markdown", "gfm", "djot"} {
+	for _, format := range []string{"html", "markdown", "gfm", "djot", "bbcode"} {
 		if _, err := ImportDocument(context.Background(), "*em*\n", format); err != nil {
 			t.Fatalf("%s import: %v", format, err)
 		}

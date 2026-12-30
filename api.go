@@ -46,11 +46,11 @@ var StandardExtensions = []string{
 	"carve.toc",
 	"carve.tocPlacement",
 	"carve.cite", "carve.codeCallouts", "carve.codeGroup", "carve.colorSwatch", "carve.details",
-	"carve.fencedRender.abc", "carve.fencedRender.chart", "carve.fencedRender.d2", "carve.fencedRender.graphviz",
-	"carve.fencedRender.mermaid", "carve.fencedRender.plantuml", "carve.fencedRender.vega-lite", "carve.fencedRender.wavedrom",
-	"carve.glossary", "carve.imgFence.image", "carve.imgFence.img", "carve.index", "carve.inlineFootnotesToParentheses",
+	"carve.fencedRender.abc", "carve.fencedRender.chart", "carve.fencedRender.d2", "carve.fencedRender.dot", "carve.fencedRender.graphviz",
+	"carve.fencedRender.mermaid", "carve.fencedRender.plantuml", "carve.fencedRender.puml", "carve.fencedRender.vega-lite", "carve.fencedRender.wavedrom",
+	"carve.glossary", "carve.imgFence.image", "carve.imgFence.img", "carve.index", "carve.indexTerm", "carve.inlineFootnotesToParentheses",
 	"carve.listTable", "carve.mathBlock", "carve.references", "carve.semanticSpan", "carve.smartQuotes",
-	"carve.spoiler", "carve.spoilerBlock", "carve.tabNormalize", "carve.tabs", "carve.wiki",
+	"carve.spoiler", "carve.spoilerBlock", "carve.tab", "carve.tabNormalize", "carve.tabs", "carve.term", "carve.wiki",
 }
 
 type URLPolicy struct {
@@ -342,7 +342,7 @@ func formatSource(ctx context.Context, source string, opts map[string]any) (stri
 }
 
 // ImportDocument imports a foreign document: "html", "gfm", "markdown"
-// (CommonMark only) or "djot" (C2-T-003).
+// (CommonMark only), "djot" or "bbcode" (C2-T-003).
 func ImportDocument(ctx context.Context, source, format string) (json.RawMessage, error) {
 	return ImportDocumentWithOptions(ctx, source, format, nil)
 }
