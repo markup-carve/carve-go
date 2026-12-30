@@ -12,6 +12,9 @@ type LintOptions struct {
 	Rules     map[string]string
 	Platforms []string
 	Include   *Include
+	// Extensions names the standard extensions the document is rendered with.
+	// Without them, a link to an anchor an extension writes counts as broken.
+	Extensions []string
 }
 
 func Lint(ctx context.Context, source string, opts LintOptions) ([]Diagnostic, error) {
@@ -21,6 +24,9 @@ func Lint(ctx context.Context, source string, opts LintOptions) ([]Diagnostic, e
 	}
 	if opts.Platforms != nil {
 		options["platforms"] = opts.Platforms
+	}
+	if len(opts.Extensions) > 0 {
+		options["extensions"] = opts.Extensions
 	}
 	var result struct {
 		Diagnostics []Diagnostic `json:"diagnostics"`
