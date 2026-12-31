@@ -233,6 +233,17 @@ func TestDiagramAliases(t *testing.T) {
 	}
 }
 
+func TestTableChart(t *testing.T) {
+	const name = "carve.tableChart"
+	if !slices.Contains(StandardExtensions, name) {
+		t.Errorf("%s absent from StandardExtensions", name)
+	}
+	html, err := ToHTMLOptions("{chart=bar}\n|= A |= B |\n| x | 1 |\n", Options{Extensions: []string{name}, Renderers: map[string]string{name: "standard"}})
+	if err != nil || !strings.Contains(html, `class="chart-figure"`) || !strings.Contains(html, "<table") {
+		t.Errorf("%s: %q (%v)", name, html, err)
+	}
+}
+
 // A glossary writes the anchor, so only a lint that knows the extension finds it.
 func TestLintReadsExtensions(t *testing.T) {
 	const source = "[x](#gls)\n\n::: glossary\n: a\n\n  b\n:::\n"

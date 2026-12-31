@@ -9,10 +9,24 @@ line of Go changing, so rebuilds get an entry of their own.
 
 ## [Unreleased]
 
-## [0.2.4] - 2026-12-30
+## [0.2.4] - 2026-12-31
+
+Built on carve 0.2.4 (#158). The embedded WASI engine comes from carve-rs
+0.2.4 at `0e34552c173f74bffe4101b59b3ee16525fe2f54`.
+
+### Breaking
+
+- One expansion reads at most 1,000 includes. Later ones stay unexpanded, and the result reports `include-budget`. Split a document that needs more (#158).
+- `LintOptions.Rules` accepts lint codes only. A parse code such as `include-not-found` returns an option error, so remove such codes (#158).
+- `WriteTree` refuses `AlignTables` for every target except `carve`, which is the only one that reads it. Leave it off for the other targets (#158).
 
 ### Fixes
 
+- A straight quote behind a colon or an equals sign closes when a space, the end of the text or closing punctuation follows, so `"Note:"` ends in a closing quote. Re-check pinned HTML. In `ext=".crv"` the first quote now closes too; put such a value in a code span (#158).
+- A tab panel carries the id, classes and other attributes of its tab (#158).
+- Writing, importing and exporting keep more of a document and report what they cannot keep. Escapes change in places, so re-check pinned `Format` and `ToCarve` output (#158).
+- A line break in a pipe table cell is written as a continuation row (#158).
+- A tree nested too deep for the engine returns an `EngineError` from the tree calls. A very deep one used to crash the engine (#158).
 - `ToHTMLOptions`, `Render` and `Write` return the engine's `CarveRenderError` when `StrictLosses` refuses a document. They used to return an empty string without an error (#153).
 - `Write` with the `carve` target returns a `CarveWriteError` when Carve source cannot spell the document. It used to return source that reads back as another document. `WriteTree` still returns the output with its diagnostics (#153).
 - `RenderWithIncludes` works with `HeadingShift`, and the Markdown target reads that option in `Render`, `Write` and `RenderWithIncludes` (#153).
@@ -22,6 +36,10 @@ line of Go changing, so rebuilds get an entry of their own.
 
 ### Improvements
 
+- The `carve.tableChart` extension with its standard renderer writes Chart.js data for a chart from a pipe table and keeps the table. `StandardExtensions` lists it (#158).
+- `Lint` reports the separator row of a pasted Markdown table by default, as `markdown-table-separator-row` (#158).
+- Word and Google Docs paste keeps page breaks in HTML import, and GFM import resolves links to repeated headings (#158).
+- Large documents with many openers, nested references or table losses take linear time (#158).
 - `LintOptions.Extensions` names the extensions a document is rendered with, so `Lint` no longer reports a link to an anchor that an extension writes, such as a glossary, as broken (#157).
 - `EngineError` has `Option`, `Path`, `Reason` and `Diagnostics`, which show the refused option or tree field and the losses of a refused render or write (#154).
 - The reference documents BBCode import through `ImportDocument` (#157).

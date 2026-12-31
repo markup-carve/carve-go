@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"sort"
@@ -22,6 +23,15 @@ import (
 // An entry whose options have no Options field is counted and listed, not
 // compared: rendering without the option would count a binding gap as an
 // engine divergence.
+
+// conformanceHeld maps a case the embedded engine is known to render differently
+// to the open ticket. A held case has to be compared and to keep diverging, so a
+// fixed one fails the run until its line goes.
+var conformanceHeld = map[string]string{
+	"CC-9087": "markup-carve/carve#8723",
+	"CC-9088": "markup-carve/carve#8723",
+	"CC-9089": "markup-carve/carve#8743",
+}
 
 type conformanceEntry struct {
 	ID         string                     `json:"id"`
@@ -179,6 +189,8 @@ func TestConformance(t *testing.T) {
 	var mismatches []string
 	details := map[string]string{}
 	compared := 0
+	unexpected := 0
+	staleHolds := maps.Clone(conformanceHeld)
 	unsupported := map[string][]string{}
 	outOfScope := map[string]int{}
 	for _, e := range entries {
@@ -204,10 +216,17 @@ func TestConformance(t *testing.T) {
 		if err != nil {
 			mismatches = append(mismatches, e.ID)
 			details[e.ID] = "error: " + err.Error()
+			unexpected++
 			continue
 		}
 		if strings.TrimRight(got, "\n") != strings.TrimRight(*e.Expected.HTML, "\n") {
 			mismatches = append(mismatches, e.ID)
+			if ticket, held := conformanceHeld[e.ID]; held {
+				details[e.ID] = "held for " + ticket
+				delete(staleHolds, e.ID)
+			} else {
+				unexpected++
+			}
 		}
 	}
 	if compared == 0 {
@@ -241,7 +260,10 @@ func TestConformance(t *testing.T) {
 		t.Logf("%d conformance entries byte-identical", compared)
 	}
 
-	if len(mismatches) > tolerance {
+	for id, ticket := range staleHolds {
+		t.Errorf("%s is held for %s but no longer differs in its HTML; drop it from conformanceHeld", id, ticket)
+	}
+	if unexpected > tolerance {
 		reported := make([]string, 0, len(mismatches))
 		for _, id := range mismatches {
 			if detail, ok := details[id]; ok {
@@ -249,7 +271,7 @@ func TestConformance(t *testing.T) {
 			}
 			reported = append(reported, id)
 		}
-		t.Fatalf("%d of %d conformance entries diverge, over the tolerance of %d:\n%s",
-			len(mismatches), compared, tolerance, strings.Join(reported, "\n"))
+		t.Fatalf("%d of %d conformance entries diverge without a hold, over the tolerance of %d:\n%s",
+			unexpected, compared, tolerance, strings.Join(reported, "\n"))
 	}
 }

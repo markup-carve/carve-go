@@ -8,7 +8,7 @@ The package embeds `internal/wasm/carve.wasm`, a `carve call` WASI command built
 
 The default escapes raw HTML and applies the engine's URL policy. Set `Options.RawHTML` only for trusted source. `Options.URLPolicy` selects an allow or deny list of URL schemes. `Options.Mode` accepts `interactive` or `static`. `Options.Profile`, `HeadingIDs`, `HeadingShift` (0 through 5, added to each heading level), `Symbols`, `StrictLosses`, `Roundtrip`, and `SourceLines` pass through to the engine.
 
-`Options.Extensions` selects names from `StandardExtensions`, including `carve.details`, `carve.mathBlock`, `carve.glossary`, `carve.tabs`, and the `carve.fencedRender.*` diagram extensions. `Options.Renderers` maps an extension name to `"standard"` to use its standard renderer. Host extensions require host code, which the WASI JSON boundary cannot carry.
+`Options.Extensions` selects names from `StandardExtensions`, including `carve.details`, `carve.mathBlock`, `carve.glossary`, `carve.tableChart`, `carve.tabs`, and the `carve.fencedRender.*` diagram extensions. With its standard renderer, `carve.tableChart` draws a chart from a pipe table with the attribute `chart=bar`, `chart=line` or `chart=pie`; like the `chart` fence, it writes data for Chart.js, which your page has to load. `Options.Renderers` maps an extension name to `"standard"` to use its standard renderer. Host extensions require host code, which the WASI JSON boundary cannot carry.
 
 ## Trees, writers, and imports
 
@@ -26,6 +26,6 @@ A call the engine refuses returns an `*EngineError`. `Name` and `Category` ident
 
 ## Includes and untrusted input
 
-`RenderWithIncludes` and `Lint` with an `Include` expand files under a read-only mounted root. `Include.Root` and `Include.SourcePath` must be absolute; the source path must lie inside the root. The guest sees only the mounted root. Includes also expand when `Options.Extensions` is set. An included-file diagnostic carries its `File` and byte `Range`, without an include chain. `SelectIncludeRegion` returns the content line range of a named region.
+`RenderWithIncludes` and `Lint` with an `Include` expand files under a read-only mounted root. `Include.Root` and `Include.SourcePath` must be absolute; the source path must lie inside the root. The guest sees only the mounted root. One expansion reads at most 1,000 includes; later ones stay unexpanded and report `include-budget`. Includes also expand when `Options.Extensions` is set. An included-file diagnostic carries its `File` and byte `Range`, without an include chain. `SelectIncludeRegion` returns the content line range of a named region.
 
 Use a context to bound work on untrusted input. Keep `RawHTML` disabled unless the input is trusted, and choose a suitable profile. Treat symbol values as trusted configuration, not user input. Only enable file inclusion for document trees you control.
