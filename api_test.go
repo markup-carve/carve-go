@@ -476,6 +476,28 @@ func TestHTMLImporter(t *testing.T) {
 	}
 }
 
+func TestHTMLImportTableWithWidthGap(t *testing.T) {
+	raw, err := FromHTML(`<table id="t"><colgroup><col><col style="width:30%"></colgroup><tr><td>a</td><td>b</td></tr></table>`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var imported struct {
+		Source      string `json:"source"`
+		Diagnostics []struct {
+			Code string `json:"code"`
+		} `json:"diagnostics"`
+	}
+	if err := json.Unmarshal(raw, &imported); err != nil {
+		t.Fatal(err)
+	}
+	if imported.Source != "{#t}\n| a | b |\n" {
+		t.Errorf("source: %q", imported.Source)
+	}
+	if len(imported.Diagnostics) != 1 || imported.Diagnostics[0].Code != "field-unspellable" {
+		t.Errorf("diagnostics: %s", raw)
+	}
+}
+
 func TestPinnedArtifact(t *testing.T) {
 	rev, err := os.ReadFile("internal/wasm/REV")
 	if err != nil || len(strings.TrimSpace(string(rev))) != 40 {

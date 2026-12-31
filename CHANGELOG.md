@@ -12,7 +12,7 @@ line of Go changing, so rebuilds get an entry of their own.
 ## [0.2.4] - 2026-12-31
 
 Built on carve 0.2.4 (#158). The embedded WASI engine comes from carve-rs
-0.2.4 at `0e34552c173f74bffe4101b59b3ee16525fe2f54`.
+0.2.5 at `ae09208a998278f1c761881364da24fe8a18de8d`.
 
 ### Breaking
 
