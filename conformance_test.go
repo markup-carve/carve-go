@@ -271,7 +271,8 @@ func TestConformance(t *testing.T) {
 			}
 			reported = append(reported, id)
 		}
-		t.Fatalf("%d of %d conformance entries diverge without a hold, over the tolerance of %d:\n%s",
-			unexpected, compared, tolerance, strings.Join(reported, "\n"))
+		// Worded unlike the total above, which is the count corpus-drift reads.
+		t.Fatalf("%d divergences without a hold, over the tolerance of %d:\n%s",
+			unexpected, tolerance, strings.Join(reported, "\n"))
 	}
 }
