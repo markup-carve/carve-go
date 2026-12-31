@@ -50,7 +50,7 @@ var StandardExtensions = []string{
 	"carve.fencedRender.mermaid", "carve.fencedRender.plantuml", "carve.fencedRender.puml", "carve.fencedRender.vega-lite", "carve.fencedRender.wavedrom",
 	"carve.glossary", "carve.imgFence.image", "carve.imgFence.img", "carve.index", "carve.indexTerm", "carve.inlineFootnotesToParentheses",
 	"carve.listTable", "carve.mathBlock", "carve.references", "carve.semanticSpan", "carve.smartQuotes",
-	"carve.spoiler", "carve.spoilerBlock", "carve.tab", "carve.tabNormalize", "carve.tabs", "carve.term", "carve.wiki",
+	"carve.spoiler", "carve.spoilerBlock", "carve.tab", "carve.tableChart", "carve.tabNormalize", "carve.tabs", "carve.term", "carve.wiki",
 }
 
 type URLPolicy struct {

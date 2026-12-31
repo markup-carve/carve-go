@@ -233,6 +233,17 @@ func TestDiagramAliases(t *testing.T) {
 	}
 }
 
+func TestTableChart(t *testing.T) {
+	const name = "carve.tableChart"
+	if !slices.Contains(StandardExtensions, name) {
+		t.Errorf("%s absent from StandardExtensions", name)
+	}
+	html, err := ToHTMLOptions("{chart=bar}\n|= A |= B |\n| x | 1 |\n", Options{Extensions: []string{name}, Renderers: map[string]string{name: "standard"}})
+	if err != nil || !strings.Contains(html, `class="chart-figure"`) || !strings.Contains(html, "<table") {
+		t.Errorf("%s: %q (%v)", name, html, err)
+	}
+}
+
 // A glossary writes the anchor, so only a lint that knows the extension finds it.
 func TestLintReadsExtensions(t *testing.T) {
 	const source = "[x](#gls)\n\n::: glossary\n: a\n\n  b\n:::\n"
@@ -462,6 +473,28 @@ func TestHTMLImporter(t *testing.T) {
 	}
 	if err := json.Unmarshal(raw, &imported); err != nil || imported.Source != "Hello *world*\n" || imported.Tree.Type != "document" {
 		t.Fatalf("FromHTML: %s (%v)", raw, err)
+	}
+}
+
+func TestHTMLImportTableWithWidthGap(t *testing.T) {
+	raw, err := FromHTML(`<table id="t"><colgroup><col><col style="width:30%"></colgroup><tr><td>a</td><td>b</td></tr></table>`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var imported struct {
+		Source      string `json:"source"`
+		Diagnostics []struct {
+			Code string `json:"code"`
+		} `json:"diagnostics"`
+	}
+	if err := json.Unmarshal(raw, &imported); err != nil {
+		t.Fatal(err)
+	}
+	if imported.Source != "{#t}\n| a | b |\n" {
+		t.Errorf("source: %q", imported.Source)
+	}
+	if len(imported.Diagnostics) != 1 || imported.Diagnostics[0].Code != "field-unspellable" {
+		t.Errorf("diagnostics: %s", raw)
 	}
 }
 
